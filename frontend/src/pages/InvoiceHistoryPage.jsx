@@ -8,6 +8,7 @@ const InvoiceHistoryPage = () => {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     const fetchInvoices = async () => {
@@ -24,12 +25,20 @@ const InvoiceHistoryPage = () => {
     fetchInvoices();
   }, []);
 
+  useEffect(() => {
+    if (!successMessage) return undefined;
+
+    const timeoutId = setTimeout(() => setSuccessMessage(""), 3000);
+    return () => clearTimeout(timeoutId);
+  }, [successMessage]);
+
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this invoice?")) return;
 
     try {
       await axios.delete(`${API_URL}/${id}`);
       setInvoices((prev) => prev.filter((inv) => inv._id !== id));
+      setSuccessMessage("Invoice deleted successfully.");
     } catch (err) {
       alert(err.response?.data?.message || "Failed to delete invoice.");
     }
@@ -46,6 +55,20 @@ const InvoiceHistoryPage = () => {
 
   return (
     <div className="mx-auto max-w-7xl animate-in fade-in slide-in-from-bottom-4 duration-700 p-6 md:p-12 min-h-screen pb-24">
+      {successMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-5 top-5 z-50 flex items-center gap-3 rounded-xl bg-emerald-600 px-5 py-4 font-bold text-white shadow-xl"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          {successMessage}
+        </div>
+      )}
       <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <h1 className="text-3xl font-black tracking-tight text-slate-900">Billing History</h1>
