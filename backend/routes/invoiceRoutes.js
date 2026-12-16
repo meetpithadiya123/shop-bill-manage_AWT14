@@ -45,7 +45,7 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const invoices = await Invoice.find().sort({ billingDate: -1, createdAt: -1 });
+    const invoices = await Invoice.find().sort({ createdAt: -1, billingDate: -1, _id: -1 });
     res.json(invoices);
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch invoices", error: error.message });
